@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Invoicely</title>
+    <style>
+      :root {
+        --bg: #0b1020;
+        --panel: #121a2f;
+        --panel2: #17213b;
+        --line: #283552;
+        --text: #edf3ff;
+        --muted: #92a2bf;
+        --brand: #69e7d9;
+        --brand2: #8aa4ff;
+        --danger: #ff6b7a;
+        --ok: #8af0a4;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: radial-gradient(circle at 20% 0, #1e2b52, transparent 36%), var(--bg);
+        color: var(--text);
+        font-family:
+          system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          Arial,
+          sans-serif;
+      }
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+      }
+      button {
+        border: 0;
+        border-radius: 12px;
+        padding: 0.72rem 1rem;
+        background: linear-gradient(135deg, var(--brand), var(--brand2));
+        color: #07111f;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      button.secondary {
+        background: #22304f;
+        color: var(--text);
+        border: 1px solid var(--line);
+      }
+      button.danger {
+        background: #3a1826;
+        color: #ffd5dc;
+        border: 1px solid #783044;
+      }
+      .app {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        gap: 18px;
+        max-width: 1400px;
+        margin: auto;
+        padding: 18px;
+      }
+      .side,
+      .main,
+      .card {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        box-shadow: 0 20px 60px #0006;
+      }
+      .side {
+        padding: 16px;
+        position: sticky;
+        top: 12px;
+        height: calc(100vh - 24px);
+        overflow: auto;
+      }
+      .main {
+        padding: 20px;
+      }
+      h1 {
+        margin: 0.2rem 0;
+        font-size: 1.8rem;
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin: 10px 0;
+      }
+      .field span {
+        color: var(--muted);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      input,
+      textarea,
+      select {
+        width: 100%;
+        background: #0c1325;
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 0.75rem;
+      }
+      textarea {
+        min-height: 110px;
+        resize: vertical;
+      }
+      .items {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 8px;
+      }
+      .items th {
+        color: var(--muted);
+        text-align: left;
+        font-size: 0.8rem;
+      }
+      .items td {
+        background: #0c1325;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        padding: 6px;
+      }
+      .items td:first-child {
+        border-left: 1px solid var(--line);
+        border-radius: 12px 0 0 12px;
+      }
+      .items td:last-child {
+        border-right: 1px solid var(--line);
+        border-radius: 0 12px 12px 0;
+      }
+      .money {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .totals {
+        max-width: 420px;
+        margin-left: auto;
+      }
+      .totals .line {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .total {
+        font-size: 1.45rem;
+        color: var(--brand);
+        font-weight: 900;
+      }
+      .toolbar {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin: 12px 0;
+      }
+      .preview {
+        background: #fff;
+        color: #111;
+        border-radius: 18px;
+        padding: 34px;
+        margin-top: 18px;
+      }
+      .paper-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        border-bottom: 2px solid #111;
+        padding-bottom: 18px;
+      }
+      .paper-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin: 20px 0;
+      }
+      .paper-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .paper-table th,
+      .paper-table td {
+        border-bottom: 1px solid #ddd;
+        padding: 10px;
+        text-align: left;
+      }
+      .paper-table th {
+        background: #f3f6fb;
+      }
+      .paper-foot {
+        text-align: center;
+        color: #777;
+        margin-top: 28px;
+        font-size: 0.85rem;
+      }
+      dialog {
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        background: #10182c;
+        color: var(--text);
+        max-width: 520px;
+      }
+      dialog::backdrop {
+        background: #000a;
+      }
+      @media (max-width: 850px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+        .side {
+          position: static;
+          height: auto;
+        }
+        .grid,
+        .paper-grid {
+          grid-template-columns: 1fr;
+        }
+        .items {
+          font-size: 0.86rem;
+        }
+      }
+      @media print {
+        body {
+          background: #fff;
+        }
+        .side,
+        .toolbar,
+        .app > h1,
+        .main > h1,
+        .main > .muted,
+        .editor-only {
+          display: none !important;
+        }
+        .app {
+          display: block;
+          padding: 0;
+        }
+        .main {
+          border: 0;
+          box-shadow: none;
+          padding: 0;
+        }
+        .preview {
+          display: block !important;
+          border-radius: 0;
+          margin: 0;
+          padding: 22mm;
+          color: #111;
+          background: #fff;
+        }
+        .preview input,
+        .preview textarea {
+          border: 0;
+        }
+        .paper-foot {
+          display: block;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="side editor-only">
+        <h1>Invoicely</h1>
+        <p class="muted">Printable invoice generator with local saving.</p>
+        <div class="field">
+          <span>Saved clients</span
+          ><select id="clientSelect"></select>
+        </div>
+        <div class="row">
+          <button id="saveClient">Save client</button
+          ><button class="danger" id="deleteClient">Delete</button>
+        </div>
+        <div class="field">
+          <span>Saved invoices</span
+          ><select id="invoiceSelect"></select>
+        </div>
+        <div class="row">
+          <button id="loadInvoice" class="secondary">Load</button
+          ><button id="deleteInvoice" class="danger">Delete</button>
+        </div>
+        <hr style="border-color: var(--line)" />
+        <button id="proBtn" class="secondary">Invoicely Pro</button>
+        <p class="muted">
+          Pro: custom logo & branding, recurring invoices, Stripe payment links, and no footer
+          credit.
+        </p>
+      </aside>
+      <main class="main">
+        <h1>Invoice workspace</h1>
+        <p class="muted">All data stays in this browser via localStorage.</p>
+        <div class="toolbar editor-only">
+          <button id="newInvoice">New invoice</button><button id="saveInvoice">Save invoice</button
+          ><button id="printBtn">Download PDF (browser Save-as-PDF)</button
+          ><button id="exportJson" class="secondary">Export JSON</button
+          ><button id="importJson" class="secondary">Import JSON</button
+          ><input id="importFile" type="file" accept="application/json" hidden />
+        </div>
+        <section class="grid editor-only">
+          <div class="card" style="padding: 16px">
+            <div class="field"><span>From</span><textarea id="from"></textarea></div>
+          </div>
+          <div class="card" style="padding: 16px">
+            <div class="field"><span>Bill to</span><textarea id="billTo"></textarea></div>
+          </div>
+          <div class="field"><span>Invoice #</span><input id="number" /></div>
+          <div class="field">
+            <span>Currency</span
+            ><select id="currency">
+              <option>USD</option>
+              <option>EUR</option>
+              <option>GBP</option>
+              <option>INR</option>
+            </select>
+          </div>
+          <div class="field"><span>Issue date</span><input id="issueDate" type="date" /></div>
+          <div class="field"><span>Due date</span><input id="dueDate" type="date" /></div>
+        </section>
+        <div class="editor-only">
+          <table class="items">
+            <thead>
+              <tr>
+                <th>Description</th>
+                <th style="width: 90px">Qty</th>
+                <th style="width: 130px">Unit price</th>
+                <th style="width: 120px">Total</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="items"></tbody>
+          </table>
+          <button id="addItem" class="secondary">Add line item</button>
+          <div class="grid">
+            <div class="field">
+              <span>Notes / payment terms</span><textarea id="notes"></textarea>
+            </div>
+            <div class="totals">
+              <div class="field">
+                <span>Tax rate %</span><input id="taxRate" type="number" step="0.01" />
+              </div>
+              <div class="field">
+                <span>Discount</span>
+                <div class="row">
+                  <input id="discount" type="number" step="0.01" /><select
+                    id="discountType"
+                    style="max-width: 90px"
+                  >
+                    <option value="flat">Flat</option>
+                    <option value="percent">%</option>
+                  </select>
+                </div>
+              </div>
+              <div id="totalsBox"></div>
+            </div>
+          </div>
+        </div>
+        <section id="printArea" class="preview"></section>
+      </main>
+    </div>
+    <dialog id="proDialog">
+      <h2>Invoicely Pro</h2>
+      <p>
+        Upgrade for custom logo & branding, recurring invoices, Stripe payment links, saved brand
+        kits, and removal of the small invoice footer credit.
+      </p>
+      <button onclick="this.closest('dialog').close()">Close</button>
+    </dialog>
+    <script>
+      /* ---------- State and utilities ---------- */
+      const KEY = "invoicely.v1";
+      const moneyCodes = { USD: "en-US", EUR: "de-DE", GBP: "en-GB", INR: "en-IN" };
+      const state = { next: 1, clients: [], invoices: [], current: null };
+      const $ = (id) => document.getElementById(id);
+      const fields = [
+        "from",
+        "billTo",
+        "number",
+        "currency",
+        "issueDate",
+        "dueDate",
+        "notes",
+        "taxRate",
+        "discount",
+        "discountType",
+      ];
+      const cents = (n) => Math.round((Number(n) || 0) * 100);
+      const fromCents = (c) => c / 100;
+      function esc(s) {
+        return String(s ?? "").replace(
+          /[&<>"']/g,
+          (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[m],
+        );
+      }
+      function fmt(v, cur = $("currency").value) {
+        return new Intl.NumberFormat(moneyCodes[cur] || "en-US", {
+          style: "currency",
+          currency: cur,
+        }).format(Number(v) || 0);
+      }
+      /* ---------- Invoice data ---------- */
+      function blank() {
+        let d = new Date(),
+          due = new Date(Date.now() + 12096e5);
+        return {
+          from: "Your Company\n123 Market St\nhello@example.com",
+          billTo: "Client Name\nClient address\nclient@example.com",
+          number: "INV-" + String(state.next).padStart(4, "0"),
+          currency: "USD",
+          issueDate: d.toISOString().slice(0, 10),
+          dueDate: due.toISOString().slice(0, 10),
+          notes: "Payment due by the due date. Thank you for your business.",
+          taxRate: 0,
+          discount: 0,
+          discountType: "flat",
+          items: [{ description: "Consulting services", qty: 1, price: 500 }],
+        };
+      }
+      function collect() {
+        let o = { items: [] };
+        fields.forEach((f) => (o[f] = $(f).value));
+        document
+          .querySelectorAll("#items tr")
+          .forEach((tr) =>
+            o.items.push({
+              description: tr.querySelector(".desc").value,
+              qty: Number(tr.querySelector(".qty").value) || 0,
+              price: Number(tr.querySelector(".price").value) || 0,
+            }),
+          );
+        return o;
+      }
+      function load(o) {
+        fields.forEach((f) => ($(f).value = o[f] ?? ""));
+        $("items").innerHTML = "";
+        (o.items && o.items.length ? o.items : [{ description: "", qty: 1, price: 0 }]).forEach(
+          addRow,
+        );
+        render();
+        save();
+      }
+      /* ---------- Totals ---------- */
+      function calc(inv) {
+        let subC = inv.items.reduce((s, i) => s + cents(i.qty * i.price), 0),
+          taxC = Math.round((subC * (Number(inv.taxRate) || 0)) / 100),
+          discC =
+            inv.discountType === "percent"
+              ? Math.round((subC * (Number(inv.discount) || 0)) / 100)
+              : cents(inv.discount),
+          grandC = Math.max(0, subC + taxC - discC);
+        return {
+          subtotal: fromCents(subC),
+          tax: fromCents(taxC),
+          discount: fromCents(discC),
+          grand: fromCents(grandC),
+        };
+      }
+      /* ---------- Line items ---------- */
+      function addRow(item = { description: "", qty: 1, price: 0 }) {
+        let tr = document.createElement("tr");
+        tr.innerHTML = [
+          '<td><input class="desc"></td>',
+          '<td><input class="qty" type="number" step="0.01"></td>',
+          '<td><input class="price" type="number" step="0.01"></td>',
+          '<td class="money lineTotal"></td>',
+          '<td><button class="danger rem">×</button></td>',
+        ].join("");
+        tr.querySelector(".desc").value = item.description || "";
+        tr.querySelector(".qty").value = item.qty ?? 1;
+        tr.querySelector(".price").value = item.price ?? 0;
+        tr.querySelector(".rem").onclick = () => {
+          tr.remove();
+          render();
+          save();
+        };
+        tr.querySelectorAll("input").forEach(
+          (i) =>
+            (i.oninput = () => {
+              render();
+              save();
+            }),
+        );
+        $("items").appendChild(tr);
+      }
+      /* ---------- Rendering ---------- */
+      function render() {
+        let inv = collect(),
+          t = calc(inv);
+        document
+          .querySelectorAll("#items tr")
+          .forEach(
+            (tr, i) =>
+              (tr.querySelector(".lineTotal").textContent = fmt(
+                (inv.items[i].qty || 0) * (inv.items[i].price || 0),
+                inv.currency,
+              )),
+          );
+        $("totalsBox").innerHTML = [
+          `<div class="line"><span>Subtotal</span><b>${fmt(t.subtotal, inv.currency)}</b></div>`,
+          `<div class="line"><span>Tax</span><b>${fmt(t.tax, inv.currency)}</b></div>`,
+          `<div class="line"><span>Discount</span><b>-${fmt(t.discount, inv.currency)}</b></div>`,
+          `<div class="line total"><span>Total</span><b>${fmt(t.grand, inv.currency)}</b></div>`,
+        ].join("");
+
+        let itemRows = inv.items
+          .map(
+            (i) => [
+              "<tr>",
+              `<td>${esc(i.description)}</td>`,
+              `<td>${esc(i.qty)}</td>`,
+              `<td>${fmt(i.price, inv.currency)}</td>`,
+              `<td>${fmt(i.qty * i.price, inv.currency)}</td>`,
+              "</tr>",
+            ].join(""),
+          )
+          .join("");
+
+        $("printArea").innerHTML = [
+          '<div class="paper-head">',
+          "<div><h1>Invoice</h1>",
+          `<p><b>${esc(inv.number)}</b></p></div>`,
+          `<div><b>Issue:</b> ${esc(inv.issueDate)}<br>`,
+          `<b>Due:</b> ${esc(inv.dueDate)}</div>`,
+          "</div>",
+          '<div class="paper-grid">',
+          `<div><h3>From</h3><p>${esc(inv.from).replace(/\n/g, "<br>")}</p></div>`,
+          `<div><h3>Bill To</h3><p>${esc(inv.billTo).replace(/\n/g, "<br>")}</p></div>`,
+          "</div>",
+          '<table class="paper-table">',
+          "<thead><tr><th>Description</th><th>Qty</th><th>Unit</th><th>Total</th></tr></thead>",
+          `<tbody>${itemRows}</tbody>`,
+          "</table>",
+          `<div class="totals">${$("totalsBox").innerHTML}</div>`,
+          `<h3>Notes</h3><p>${esc(inv.notes).replace(/\n/g, "<br>")}</p>`,
+          '<div class="paper-foot">Made with Invoicely</div>',
+        ].join("");
+      }
+      /* ---------- Persistence and events ---------- */
+      function save() {
+        localStorage.setItem(KEY, JSON.stringify(state));
+        localStorage.setItem(KEY + ".draft", JSON.stringify(collect()));
+      }
+      function boot() {
+        Object.assign(state, JSON.parse(localStorage.getItem(KEY) || "{}"));
+        let draft = JSON.parse(localStorage.getItem(KEY + ".draft") || "null") || blank();
+        load(draft);
+        refreshLists();
+      }
+      function refreshLists() {
+        clientSelect.innerHTML =
+          '<option value="">Select client...</option>' +
+          state.clients.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).join("");
+        invoiceSelect.innerHTML =
+          '<option value="">Select invoice...</option>' +
+          state.invoices
+            .map(
+              (v, i) =>
+                `<option value="${i}">${esc(v.number)} · ${esc((v.billTo || "").split("\n")[0])}</option>`,
+            )
+            .join("");
+      }
+      fields.forEach((f) =>
+        addEventListener("input", (e) => {
+          if (e.target.id === f) {
+            render();
+            save();
+          }
+        }),
+      );
+      $("addItem").onclick = () => {
+        addRow();
+        render();
+        save();
+      };
+      $("newInvoice").onclick = () => {
+        state.next++;
+        load(blank());
+        refreshLists();
+      };
+      $("saveClient").onclick = () => {
+        let b = $("billTo").value.trim();
+        if (!b) return;
+        state.clients.push({ name: b.split("\n")[0], billTo: b });
+        refreshLists();
+        save();
+      };
+      $("clientSelect").onchange = (e) => {
+        let c = state.clients[e.target.value];
+        if (c) {
+          $("billTo").value = c.billTo;
+          render();
+          save();
+        }
+      };
+      $("deleteClient").onclick = () => {
+        let i = $("clientSelect").value;
+        if (i !== "") {
+          state.clients.splice(i, 1);
+          refreshLists();
+          save();
+        }
+      };
+      $("saveInvoice").onclick = () => {
+        let inv = collect();
+        let i = state.invoices.findIndex((x) => x.number === inv.number);
+        if (i >= 0) state.invoices[i] = inv;
+        else state.invoices.push(inv);
+        refreshLists();
+        save();
+      };
+      $("loadInvoice").onclick = () => {
+        let inv = state.invoices[$("invoiceSelect").value];
+        if (inv) load(inv);
+      };
+      $("deleteInvoice").onclick = () => {
+        let i = $("invoiceSelect").value;
+        if (i !== "") {
+          state.invoices.splice(i, 1);
+          refreshLists();
+          save();
+        }
+      };
+      $("printBtn").onclick = () => window.print();
+      $("exportJson").onclick = () => {
+        let a = document.createElement("a");
+        a.href = URL.createObjectURL(
+          new Blob([JSON.stringify(collect(), null, 2)], { type: "application/json" }),
+        );
+        a.download = ($("number").value || "invoice") + ".json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      };
+      $("importJson").onclick = () => $("importFile").click();
+      $("importFile").onchange = (e) => {
+        let f = e.target.files[0];
+        if (f) {
+          let r = new FileReader();
+          r.onload = () => load(JSON.parse(r.result));
+          r.readAsText(f);
+        }
+      };
+      $("proBtn").onclick = () => proDialog.showModal();
+      boot();
+    </script>
+  </body>
+</html>
